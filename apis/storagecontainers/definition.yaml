@@ -14,6 +14,17 @@ spec:
   versions:
     - name: v1
       referenceable: true
+      additionalPrinterColumns:
+        - name: REGION
+          type: string
+          description: Azure region of the storage account
+          jsonPath: .spec.parameters.region
+        - name: RESOURCE-GROUP
+          type: string
+          description: >-
+            Existing Azure resource group that holds the storage account. Empty if the resource
+            group was created for this resource; it is then called <name>-rg.
+          jsonPath: .spec.parameters.resourceGroup
       schema:
         openAPIV3Schema:
           description: >-
