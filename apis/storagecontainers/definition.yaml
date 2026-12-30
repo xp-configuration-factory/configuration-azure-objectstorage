@@ -16,15 +16,50 @@ spec:
       referenceable: true
       schema:
         openAPIV3Schema:
-          description: StorageContainer defines a secure, managed storage space inside an Azure Storage Account where files, logs, and other application data can be stored.
+          description: >-
+            A private blob container for files, logs, backups and other data, in an Azure storage
+            account of its own (StorageV2, Standard, LRS). Without spec.parameters.resourceGroup, a
+            resource group is created for it as well.
+
+            The name of this resource decides the names in Azure; no field sets them. The resource
+            group is <name>-rg and the container <name>-container. The storage account is
+            <name>-account in lower case, with everything but letters and digits taken out, cut to
+            23 characters.
+
+            Azure accepts 3 to 63 lower-case letters, digits and single hyphens as the name of a
+            container. So the name of this resource can have at most 53 characters, no dot and no
+            two hyphens in a row.
+
+            The name of a storage account is unique across Azure. If an account in another
+            subscription or resource group has it already, Azure refuses the new one, and this
+            resource never becomes Ready.
+
+            Two StorageContainers don't get an account each if their account names come out the
+            same: they have the same name in two namespaces, or their names begin with the same
+            letters and digits and differ only in what is taken out or cut off. In one namespace,
+            only one of them can own the account. In two namespaces with the same subscription and
+            resource group, both stand for the same account in Azure, and deleting one deletes the
+            data of the other. That includes the same name in two namespaces without
+            spec.parameters.resourceGroup, because the created group then has the same name too.
           properties:
             spec:
               description: StorageContainerSpec defines the desired state of StorageContainer.
               properties:
                 parameters:
+                  description: >-
+                    Where the storage is created, with which ProviderConfig, and what Crossplane may
+                    do with it. Every field can be left out, but parameters itself can't: for the
+                    defaults alone, set it to {}. Without it, nothing is created.
                   properties:
                     managementPolicies:
-                      description: ManagementPolicies for the Storage resources. Defaults to ["*"] which includes all operations (Create, Observe, Update, Delete). To orphan resources on deletion, use ["Create", "Observe", "Update"].
+                      description: >-
+                        What Crossplane may do with the storage account, the container and the
+                        created resource group, as Crossplane management policies. With Delete among
+                        them, which the default ["*"] includes, deleting this resource deletes the
+                        storage account with everything stored in it, and the resource group if it
+                        was created for this resource. To keep them in Azure, set ["Create",
+                        "Observe", "Update"] before you delete this resource. An empty list counts
+                        as ["*"].
                       type: array
                       items:
                         type: string
@@ -36,15 +71,29 @@ spec:
                           - Delete
                       default: ["*"]
                     providerConfigName:
-                      description: Crossplane ProviderConfig to use for provisioning this resources
+                      description: >-
+                        Name of the Azure ProviderConfig (azure.m.upbound.io) to use, which sets the
+                        credentials and the subscription. It has to be in the namespace of this
+                        resource; a ClusterProviderConfig can't be named here.
                       type: string
                       default: default
                     region:
                       default: eastus
-                      description: Azure Region
+                      description: >-
+                        Azure region of the storage account, for example westeurope, and of the
+                        resource group if one is created. With an existing resourceGroup it still
+                        sets the region of the account. Not meant to be changed once the account
+                        exists, although nothing in this API rejects another value.
                       type: string
                     resourceGroup:
-                      description: Existing Azure ResourceGroup. If empty, a ResourceGroup will be created.
+                      description: >-
+                        Name of an existing Azure resource group for the storage account, in the
+                        subscription of the ProviderConfig. If empty, a resource group <name>-rg is
+                        created. Not meant to be changed once the account exists, although nothing
+                        in this API rejects another value. Above all, don't set it on a resource
+                        that was created without it: the created group, which holds the account and
+                        its data, is then no longer part of this resource, and Crossplane sets out
+                        to delete it if managementPolicies include Delete.
                       type: string
                   type: object
               type: object
