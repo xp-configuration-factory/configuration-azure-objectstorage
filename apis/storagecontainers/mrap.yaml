@@ -1,0 +1,9 @@
+apiVersion: apiextensions.crossplane.io/v1alpha1
+kind: ManagedResourceActivationPolicy
+metadata:
+  name: configuration-azure-objectstorage
+spec:
+  activate:
+  - accounts.storage.azure.m.upbound.io
+  - containers.storage.azure.m.upbound.io
+  - resourcegroups.azure.m.upbound.io
