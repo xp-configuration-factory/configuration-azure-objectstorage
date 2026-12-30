@@ -1,10 +1,13 @@
 apiVersion: azure.platform.upbound.io/v1
 kind: StorageContainer
 metadata:
-  name: ref-azure-storagecontainer-existing-rg
+  # Pick a name of your own. The storage account is named after it, here
+  # azurestorageexistingrga, and that name has to be unique across Azure.
+  name: azure-storage-existing-rg
   namespace: default
 spec:
   parameters:
     providerConfigName: default
     region: eastus
+    # The resource group has to exist already; it isn't created.
     resourceGroup: existing-rg

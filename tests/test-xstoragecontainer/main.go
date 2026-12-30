@@ -19,7 +19,7 @@ const (
 )
 
 func main() {
-	existingGroup := defaultStorage("ref-azure-storagecontainer-existing-rg", "refazurestoragecontaine")
+	existingGroup := defaultStorage("azure-storage-existing-rg", "azurestorageexistingrga")
 	existingGroup.resourceGroup = "existing-rg"
 
 	// Every parameter at a value that isn't the default.

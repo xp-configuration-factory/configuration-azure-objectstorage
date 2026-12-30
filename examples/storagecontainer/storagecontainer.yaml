@@ -1,6 +1,8 @@
 apiVersion: azure.platform.upbound.io/v1
 kind: StorageContainer
 metadata:
+  # Pick a name of your own. The storage account is named after it, here
+  # refazurestoragecontaine, and that name has to be unique across Azure.
   name: ref-azure-storagecontainer
   namespace: default
 spec:
